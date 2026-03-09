@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ChefExpress | Masterclass</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --primary: #ec4899;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 15px;
+            box-sizing: border-box;
+        }
+
+        h1 { text-align: center; color: var(--primary); font-weight: 800; letter-spacing: -1px; }
+
+        .section { background: var(--card); padding: 20px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #334155; }
+
+        /* Saisie Ingrédients */
+        input[type="text"] {
+            width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #334155;
+            background: #0f172a; color: white; box-sizing: border-box; outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--primary); }
+        
+        #ingredientTags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .tag { background: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+
+        /* Sélection du Temps */
+        .time-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .time-btn { 
+            flex: 1; min-width: 70px; background: #334155; color: white; border: none; 
+            padding: 12px; border-radius: 12px; cursor: pointer; font-weight: 600;
+            transition: 0.2s; border: 2px solid transparent;
+        }
+        .time-btn.active { background: var(--primary); border-color: white; transform: scale(1.05); }
+
+        /* Résultats */
+        #recipeResults { display: grid; gap: 15px; margin-top: 20px; }
+        .recipe-card { background: var(--card); border-radius: 20px; overflow: hidden; border: 1px solid #334155; }
+        .recipe-card img { width: 100%; height: 160px; object-fit: cover; }
+
+        /* Fiche Détail */
+        #recipeDetail { display: none; }
+        .memo-sheet {
+            background: #2d3748; padding: 15px; border-radius: 15px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin: 15px 0; border-left: 5px solid var(--accent);
+        }
+
+        /* Portions */
+        .portion-box { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 20px 0; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 15px; }
+        .btn-qty { background: var(--accent); border: none; color: white; width: 40px; height: 40px; border-radius: 10px; font-size: 1.5rem; }
+
+        /* Ingrédients */
+        .ing-item { display: flex; align-items: center; justify-content: space-between; background: #334155; padding: 12px; border-radius: 10px; margin-bottom: 6px; }
+        .qty-val { color: var(--accent); font-weight: 800; }
+
+        /* Préparation Détaillée */
+        .step-container { margin-top: 20px; }
+        .step-card { 
+            background: #1e293b; border-radius: 15px; padding: 15px; margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+        .step-num { font-weight: 900; color: var(--primary); font-size: 1.2rem; margin-bottom: 5px; display: block; }
+        .step-tip { 
+            margin-top: 10px; padding: 8px; background: rgba(245, 158, 11, 0.1); 
+            border-radius: 8px; font-size: 0.85rem; color: var(--warning); border: 1px dashed var(--warning);
+        }
+        .step-tool { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; font-weight: bold; }
+
+        .btn-generate { width: 100%; padding: 18px; background: var(--primary); border: none; border-radius: 15px; color: white; font-weight: 800; margin-top: 10px; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div id="homeScreen">
+        <h1>CHEF EXPRESS</h1>
+        
+        <div class="section">
+            <p style="margin-top:0">🥕 <b>Quels ingrédients as-tu ?</b></p>
+            <input type="text" id="ingInput" placeholder="Ex: poulet, riz, ail...">
+            <div id="ingredientTags"></div>
+        </div>
+
+        <div class="section">
+            <p style="margin-top:0">⏱️ <b>Temps disponible ?</b></p>
+            <div class="time-options">
+                <button class="time-btn" onclick="selTime(15, this)">15 min</button>
+                <button class="time-btn" onclick="selTime(30, this)">30 min</button>
+                <button class="time-btn" onclick="selTime(45, this)">45 min</button>
+                <button class="time-btn" onclick="selTime(60, this)">60 min</button>
+            </div>
+        </div>
+
+        <button class="btn-generate" onclick="search()">GÉNÉRER LES FICHES</button>
+        <div id="recipeResults"></div>
+    </div>
+
+    <div id="recipeDetail">
+        <button onclick="showHome()" style="background:none; color:var(--accent); border:none; padding:15px 0; cursor:pointer; font-weight:bold; font-size:1rem;">← Retour</button>
+        <img id="detImg" style="width:100%; border-radius:20px; height:220px; object-fit:cover; border: 2px solid #334155;">
+        <h2 id="detTitle" style="margin-bottom:5px"></h2>
+
+        <div class="memo-sheet">
+            <div id="memoTime"></div>
+            <div id="memoTemp"></div>
+            <div id="memoTool"></div>
+            <div id="memoDiff"></div>
+        </div>
+
+        <div class="portion-box">
+            <span>Pour</span>
+            <button class="btn-qty" onclick="changePortions(-1)">-</button>
+            <b id="nbPers" style="font-size:1.4rem">2</b>
+            <button class="btn-qty" onclick="changePortions(1)">+</button>
+            <span>personnes</span>
+        </div>
+
+        <h3>📝 Ingrédients nécessaires</h3>
+        <div id="detIngs"></div>
+
+        <h3>👨‍🍳 Préparation détaillée</h3>
+        <div id="detSteps" class="step-container"></div>
+    </div>
+
+<script>
+    let myIngs = [];
+    let myTime = 0;
+    let portions = 2;
+    let currentRecipe = null;
+
+    const recipes = [
+        { 
+            title: "Poulet Curry & Coco", time: 15, temp: "180°C / Feu Vif", tool: "Wok ou Poêle", diff: "Facile",
+            baseIngs: [{n:"poulet", q:150, u:"g"}, {n:"curry", q:1, u:"c.s"}, {n:"coco", q:100, u:"ml"}, {n:"oignon", q:0.5, u:"pce"}],
+            fullSteps: [
+                { t: "Découpe", m: "Planche & Couteau", d: "Taillez le poulet en cubes réguliers de 2cm et émincez finement l'oignon.", tip: "Plus les morceaux sont réguliers, plus la cuisson sera uniforme." },
+                { t: "Saisie", m: "Poêle à feu vif", d: "Faites chauffer un filet d'huile. Saisissez le poulet 3-4 min jusqu'à coloration dorée. Ajoutez l'oignon à mi-parcours.", tip: "Ne remuez pas trop au début pour laisser la viande dorer." },
+                { t: "Liaison", m: "Spatule", d: "Baissez le feu, saupoudrez le curry et versez le lait de coco. Laissez mijoter doucement pendant 5 minutes.", tip: "La sauce doit napper la cuillère." }
+            ],
+            img: "https://picsum.photos/400/300?random=10"
+        },
+        { 
+            title: "Gratin de Pâtes au Four", time: 45, temp: "200°C (Thermostat 7)", tool: "Plat à Gratin", diff: "Intermédiaire",
+            baseIngs: [{n:"pâtes", q:120, u:"g"}, {n:"fromage", q:50, u:"g"}, {n:"crème", q:80, u:"ml"}, {n:"ail", q:1, u:"gousse"}],
+            fullSteps: [
+                { t: "Pré-cuisson", m: "Casserole", d: "Faites bouillir de l'eau salée. Cuisez les pâtes 'al dente' (retirez 2 min au temps du paquet).", tip: "Les pâtes finiront de cuire dans la sauce au four." },
+                { t: "Appareil", m: "Bol", d: "Mélangez la crème, l'ail pressé, le sel et le poivre. Beurrez votre plat à gratin.", tip: "Frottez une gousse d'ail sur les parois du plat pour plus d'arômes." },
+                { t: "Gratinage", m: "Four", d: "Versez les pâtes dans le plat, nappez de crème et recouvrez généreusement de fromage. Enfournez 20 min.", tip: "Activez le mode Grill les 3 dernières minutes pour une croûte croustillante." }
+            ],
+            img: "https://picsum.photos/400/300?random=11"
+        }
+    ];
+
+    document.getElementById('ingInput').addEventListener('keypress', function(e) {
+        if(e.key === 'Enter' && this.value) {
+            myIngs.push(this.value.toLowerCase().trim());
+            renderTags();
+            this.value = '';
+        }
+    });
+
+    function renderTags() {
+        document.getElementById('ingredientTags').innerHTML = myIngs.map(i => `<span class="tag">${i}</span>`).join('');
+    }
+
+    function selTime(t, btn) {
+        myTime = t;
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function search() {
+        if(!myTime) return alert("Veuillez choisir un temps !");
+        const results = recipes.filter(r => r.time <= myTime && r.baseIngs.some(i => myIngs.includes(i.n)));
+        const container = document.getElementById('recipeResults');
+        container.innerHTML = results.length ? '' : '<p style="text-align:center; opacity:0.6;">Aucune fiche trouvée avec ces ingrédients...</p>';
+        
+        results.slice(0, 3).forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'recipe-card';
+            div.onclick = () => showDetail(r);
+            div.innerHTML = `<img src="${r.img}"><div style="padding:15px"><b>${r.title}</b><br><small>🕒 ${r.time} min | ${r.diff}</small></div>`;
+            container.appendChild(div);
+        });
+    }
+
+    function showDetail(r) {
+        currentRecipe = r;
+        document.getElementById('homeScreen').style.display = 'none';
+        document.getElementById('recipeDetail').style.display = 'block';
+        window.scrollTo(0,0);
+
+        document.getElementById('detImg').src = r.img;
+        document.getElementById('detTitle').innerText = r.title;
+        document.getElementById('memoTime').innerText = "🕒 " + r.time + " m";
+        document.getElementById('memoTemp').innerText = "🔥 " + r.temp;
+        document.getElementById('memoTool').innerText = "🍳 " + r.tool;
+        document.getElementById('memoDiff').innerText = "📊 " + r.diff;
+        
+        updateIngs();
+
+        document.getElementById('detSteps').innerHTML = r.fullSteps.map((s, i) => `
+            <div class="step-card">
+                <span class="step-tool">⚒️ ${s.m}</span>
+                <span class="step-num">Étape ${i+1} : ${s.t}</span>
+                <p style="margin:5px 0">${s.d}</p>
+                <div class="step-tip">💡 <b>Conseil :</b> ${s.tip}</div>
+            </div>
+        `).join('');
+    }
+
+    function changePortions(v) {
+        portions = Math.max(1, portions + v);
+        document.getElementById('nbPers').innerText = portions;
+        updateIngs();
+    }
+
+    function updateIngs() {
+        document.getElementById('detIngs').innerHTML = currentRecipe.baseIngs.map(i => `
+            <div class="ing-item">
+                <span>${myIngs.includes(i.n) ? '✅' : '❌'} <span style="text-transform:capitalize">${i.n}</span></span>
+                <span class="qty-val">${(i.q * portions).toFixed(0)} ${i.u}</span>
+            </div>
+        `).join('');
+    }
+
+    function showHome() {
+        document.getElementById('homeScreen').style.display = 'block';
+        document.getElementById('recipeDetail').style.display = 'none';
+    }
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
